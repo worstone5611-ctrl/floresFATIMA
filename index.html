@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Girasoles para Fátima</title>
+<style>
+  :root{
+    --sky1:#bde0fe;
+    --sky2:#a2d2ff;
+    --grass:#70c17b;
+    --stem:#3c8c3a;
+    --petal:#ffd326;
+    --center:#5a3e2b;
+  }
+
+  html,body{margin:0;height:100%;font-family:sans-serif}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(to top,var(--grass) 20%,var(--sky1) 60%,var(--sky2) 100%);
+    overflow:hidden;
+  }
+
+  /* Sol */
+  .sun{
+    position:absolute;top:50px;right:60px;
+    width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#fff7a1 0%,#ffe066 70%,#ffc300 100%);
+    box-shadow:0 0 40px rgba(255,215,0,.6);
+    animation:shine 6s ease-in-out infinite alternate;
+  }
+  @keyframes shine{
+    from{transform:scale(1);}
+    to{transform:scale(1.05);}
+  }
+
+  /* Nubes */
+  .cloud{
+    position:absolute;top:50px;width:120px;height:60px;
+    background:#fff;border-radius:50%;
+    box-shadow:40px 0 #fff,80px 10px #fff,20px 20px #fff;
+    opacity:0.85;
+    animation:moveCloud 40s linear infinite;
+  }
+  .cloud:nth-child(2){top:120px;left:-200px;transform:scale(1.3);animation-duration:55s}
+  .cloud:nth-child(3){top:180px;left:-300px;transform:scale(.8);animation-duration:65s}
+  @keyframes moveCloud{
+    from{left:-300px}
+    to{left:120%}
+  }
+
+  .scene{
+    display:flex;align-items:flex-end;justify-content:space-evenly;
+    width:95vw;height:85vh;gap:14px;position:relative;
+  }
+
+  .sunflower{
+    display:flex;flex-direction:column;align-items:center;
+    transform-origin:bottom center;
+    animation:stemGrow 1s ease forwards;
+  }
+  @keyframes stemGrow{
+    from{transform:scaleY(0);}
+    to{transform:scaleY(1);}
+  }
+
+  .head{
+    width:150px;height:150px;margin-bottom:8px;
+    position:relative;transform:scale(0) rotate(-20deg);
+    transform-origin:center bottom;
+    animation:headBloom .8s ease forwards 1s;
+  }
+  @keyframes headBloom{
+    0%{transform:scale(0) rotate(-20deg);}
+    80%{transform:scale(1.1) rotate(3deg);}
+    100%{transform:scale(1) rotate(0deg);}
+  }
+
+  .petal-layer{
+    position:absolute;top:0;left:0;width:100%;height:100%;
+  }
+  .petal-layer span{
+    position:absolute;
+    top:50%;left:50%;
+    width:22px;height:88px;
+    background:var(--petal);
+    border-radius:50% 50% 0 0;
+    transform-origin:bottom center;
+    box-shadow:0 1px 3px rgba(0,0,0,.15);
+  }
+
+  .center{
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:80px;height:80px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,#6b4934 0%,var(--center) 85%);
+    display:grid;place-items:center;
+    box-shadow:inset 0 0 8px rgba(0,0,0,.4),0 4px 6px rgba(0,0,0,.3);
+  }
+  .center::after{
+    content:"";
+    width:80%;height:80%;
+    background-image:radial-gradient(#3b281d 1px, transparent 1px);
+    background-size:6px 6px;
+    border-radius:50%;
+    opacity:0.3;
+  }
+
+  .stem{
+    width:14px;height:220px;background:var(--stem);
+    border-radius:7px;position:relative;
+  }
+  .leaf{
+    width:55px;height:30px;background:var(--stem);
+    border-radius:40px 40px 0 40px;position:absolute;
+    top:40%;left:-38px;transform:rotate(-25deg);
+  }
+  .leaf.right{left:auto;right:-38px;transform:rotate(25deg)}
+
+  /* Movimiento suave de viento */
+  .wind{
+    animation:wind 3s ease-in-out infinite alternate;
+  }
+  @keyframes wind{
+    0%{transform:rotate(-3deg);}
+    100%{transform:rotate(3deg);}
+  }
+
+  .message{
+    position:absolute;bottom:15px;width:100%;text-align:center;
+    font-size:1.8rem;font-weight:bold;color:#2d2d2d;
+    opacity:0;animation:show 2s ease forwards 2s;
+  }
+  @keyframes show{to{opacity:1}}
+</style>
+</head>
+<body>
+  <!-- Sol y nubes -->
+  <div class="sun"></div>
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+  <div class="cloud"></div>
+
+  <div class="scene" id="scene">
+    <div class="message">Mi amiga Fátima no será espectadora, te quiero mucho, eres increible y me alegro de haberte conocido, eres una persona increible que vale mucho </div>
+  </div>
+
+<script>
+  const scene=document.getElementById('scene');
+
+  function createSunflower(delay){
+    const flower=document.createElement('div');
+    flower.className='sunflower';
+    flower.style.animationDelay=delay+'s';
+
+    const head=document.createElement('div');
+    head.className='head';
+    head.style.animationDelay=delay+'s';
+
+    for(let layer=0;layer<2;layer++){
+      const petalLayer=document.createElement('div');
+      petalLayer.className='petal-layer';
+      for(let i=0;i<20;i++){
+        const petal=document.createElement('span');
+        const angle=i*18+(layer===1?9:0);
+        petal.style.transform=`translate(-50%,-100%) rotate(${angle}deg)`;
+        petalLayer.appendChild(petal);
+      }
+      head.appendChild(petalLayer);
+    }
+
+    const center=document.createElement('div');
+    center.className='center';
+    head.appendChild(center);
+
+    const stem=document.createElement('div');
+    stem.className='stem';
+    const leafL=document.createElement('div');
+    leafL.className='leaf';
+    const leafR=document.createElement('div');
+    leafR.className='leaf right';
+
+    stem.appendChild(leafL);
+    stem.appendChild(leafR);
+
+    flower.appendChild(head);
+    flower.appendChild(stem);
+
+    // agrega movimiento de viento después de aparecer
+    setTimeout(()=>{flower.classList.add('wind')}, (delay+2)*1000);
+
+    return flower;
+  }
+
+  for(let i=0;i<5;i++){
+    scene.insertBefore(createSunflower(i*0.4), scene.querySelector('.message'));
+  }
+</script>
+</body>
+</html>
+
